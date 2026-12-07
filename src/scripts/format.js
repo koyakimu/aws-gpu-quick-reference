@@ -8,6 +8,23 @@ export function parseCount(count) {
   return parts.length === 2 ? Number(parts[0]) / Number(parts[1]) : Number(count);
 }
 
+// リージョンコードの地理グループ。scripts/lib/regions.mjs の regionGroup と同じ対応表
+// (あちらは並べ替えにも使うので別に持っている。増やすときは両方直すこと)。
+const REGION_GROUP_PREFIXES = [
+  ["na", ["us-", "ca-", "mx-"]],
+  ["sa", ["sa-"]],
+  ["eu", ["eu-"]],
+  ["meaf", ["me-", "il-", "af-"]],
+  ["ap", ["ap-"]],
+];
+
+export function regionGroup(code) {
+  for (const [group, prefixes] of REGION_GROUP_PREFIXES) {
+    if (prefixes.some((prefix) => code.startsWith(prefix))) return group;
+  }
+  return "other";
+}
+
 // 金額を小数 2 桁に四捨五入する。12.355 のような 3 桁小数を十進で正しく丸めるため、
 // いったん 5 桁の整数にしてから落とす (浮動小数点誤差対策)。
 export function roundUsd(value) {

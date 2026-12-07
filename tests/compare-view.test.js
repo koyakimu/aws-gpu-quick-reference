@@ -386,11 +386,11 @@ describe("initCompareView", () => {
 
   it("hides a column group when its toggle is cleared", () => {
     initCompareView({ rows: ROWS, now: NOW });
-    const before = document.querySelectorAll("#compare-table thead th").length;
+    const before = document.querySelectorAll("#compare-table thead tr:not(.group-head) th").length;
     const box = document.querySelector('[data-group="performance"]');
     box.checked = false;
     box.dispatchEvent(new Event("change", { bubbles: true }));
-    const after = document.querySelectorAll("#compare-table thead th").length;
+    const after = document.querySelectorAll("#compare-table thead tr:not(.group-head) th").length;
     expect(after).toBeLessThan(before);
     expect(after).toBe(
       COMPARE_COLUMNS.filter((c) => c.group !== "performance").length,
