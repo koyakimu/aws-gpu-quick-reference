@@ -160,6 +160,7 @@ JSONの `instance_types.<インスタンス名>.pricing` 配列から `accelerat
 ```
 
 - AWS Price List の `region_index.json` から通常リージョン (Local Zone と GovCloud を除く 34 件) を取り、各リージョンの `index.json` をストリームで走査する。`products` で Linux / Shared の提供有無を、`terms.OnDemand` で時間単価を採る。走査器は `scripts/lib/od-pricing.mjs` の `scanPriceListFull` 1 本で、`update-od-pricing.mjs`（us-east-1 のみ）と共有する
+- `od` は小数 4 桁まで残す（2 桁に丸めてから GPU 数で割ると $/GPU が 1 セントずれるため。表示側が割ってから 2 桁に丸める）。`cb` は小数 2 桁
 - 価格の条件は Linux / Shared / Used / preInstalledSw NA / BYOL 以外、複数該当時は最安。提供有無の判定はそれより緩く Linux / Shared だけを見る
 - Capacity Blocks 側は CB 価格 JSON の `instance_types.<size>.pricing[]` から `region_code`（Local Zone は親リージョンに寄せる）と `accelerator_hourly_rate_usd` を取る
 - `terms` まで読むため 1 リージョン 300〜480MB を丸ごと落とす（提供有無だけを見ていた頃の 2〜3 倍）。実測は 34 リージョンで転送 10〜15GB・2〜5 分（回線次第。CI の `timeout-minutes` は 90）

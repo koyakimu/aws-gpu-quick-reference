@@ -2,7 +2,7 @@
 // 描画そのものは table-engine.js に任せる。
 import { createTable, EMPTY } from "./table-engine.js";
 import { GPU_DATA, EC2_LINKS, GPU_DATASHEET_LINKS } from "./gpu-data.js";
-import { parseCount, formatNumber } from "./format.js";
+import { parseCount, formatNumber, roundUsd } from "./format.js";
 import { t } from "./i18n.js";
 import { REGIONS_FILE } from "./regions-data.js";
 import { getPrice, getPriceRegion, PRICE_REGION_EVENT } from "./price-region.js";
@@ -78,14 +78,14 @@ function perfCell(value, row) {
 // 価格 3 列はヘッダで選んだリージョンの値を出す (price-region.js)。
 // 行が持つ price / priceCb は、regions.json にそのサイズが無いときの既定リージョン用。
 function amount(value) {
-  return value == null ? EMPTY : value.toFixed(2);
+  return value == null ? EMPTY : roundUsd(value).toFixed(2);
 }
 
 // On-Demand が無く CB だけあるインスタンスは「CB専用」と書く。両方無ければ空欄。
 function onDemandCell(_value, row) {
   const { od, cb } = getPrice(row);
   if (od == null) return cb == null ? EMPTY : t("table.cbOnly");
-  return od.toFixed(2);
+  return roundUsd(od).toFixed(2);
 }
 
 function priceColumn(key, labelKey, pick) {

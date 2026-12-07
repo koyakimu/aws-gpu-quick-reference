@@ -8,6 +8,12 @@ export function parseCount(count) {
   return parts.length === 2 ? Number(parts[0]) / Number(parts[1]) : Number(count);
 }
 
+// 金額を小数 2 桁に四捨五入する。12.355 のような 3 桁小数を十進で正しく丸めるため、
+// いったん 5 桁の整数にしてから落とす (浮動小数点誤差対策)。
+export function roundUsd(value) {
+  return Math.round(Math.round(value * 100000) / 1000) / 100;
+}
+
 // 数値に 3 桁区切りを入れる。区切るのは整数部だけで、小数部はそのまま残す。
 export function formatNumber(num) {
   const [integer, fraction] = num.toString().split(".");

@@ -227,7 +227,7 @@ describe("cbPricesByRegion, mergePrices and carryOverPrices", () => {
     const prices = mergePrices(["p5.48xlarge", "g6.xlarge", "p3.2xlarge"], od, cb);
     expect(prices["p5.48xlarge"]).toEqual({
       "ap-northeast-1": { od: null, cb: 4.5 }, // CB だけのリージョンも書く
-      "us-east-1": { od: 55.04, cb: 3.93 },
+      "us-east-1": { od: 55.044, cb: 3.93 }, // od は 4 桁まで残す ($/GPU を割ってから丸めるため)
     });
     expect(prices["g6.xlarge"]).toEqual({
       "ap-northeast-1": { od: 1.17, cb: null },

@@ -187,6 +187,9 @@ export function cbPricesByRegion(instanceTypes, wantedSizes) {
 // data/regions.json の prices マップを作る。
 //   odByRegion   Map<regionCode, Map<size, USD/時>>  (インスタンス単位の On-Demand 価格)
 //   cbBySize     Map<size, Map<regionCode, USD/時>>  (GPU 1 枚あたりの CB 価格)
+// od は Price List の値を小数 4 桁まで残す。2 桁に丸めてから GPU 数で割ると $/GPU が
+// 1 セントずれることがあるため (21.9576 / 8 = 2.74 だが 21.96 / 8 = 2.745 -> 2.75)。
+// 表示側が 2 桁に丸める。
 // 片方しか無いリージョンは、無い側を null にして書く。どちらも無ければキーを書かない。
 // リージョンのキーはコード順に揃える (実行ごとの並び替えで差分が出ないように)。
 export function mergePrices(sizes, odByRegion, cbBySize) {
@@ -195,7 +198,7 @@ export function mergePrices(sizes, odByRegion, cbBySize) {
     const perRegion = new Map();
     for (const [region, bySize] of odByRegion) {
       const od = bySize.get(size);
-      if (od != null) perRegion.set(region, { od: roundUsd(od), cb: null });
+      if (od != null) perRegion.set(region, { od: Math.round(od * 10000) / 10000, cb: null });
     }
     for (const [region, cb] of cbBySize.get(size) ?? []) {
       const current = perRegion.get(region);

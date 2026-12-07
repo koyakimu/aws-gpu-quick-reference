@@ -2,7 +2,7 @@
 // 比較タブの「選択リージョンで提供のみ」(#only-in-region) もこのリージョンを基準に行を絞る。
 import { REGIONS_FILE } from "./regions-data.js";
 import { PRICING_META } from "./gpu-data.js";
-import { parseCount } from "./format.js";
+import { parseCount, roundUsd } from "./format.js";
 
 export const PRICE_REGION_EVENT = "price-region-changed";
 export const STORAGE_KEY = "gpu-ref-price-region";
@@ -70,10 +70,13 @@ export function getPrice(row, region = getPriceRegion()) {
   const od = regionOd ?? (useRow ? (row.price ?? null) : null);
   const cb = regionCb ?? (useRow ? (row.priceCb ?? null) : null);
 
-  // $/GPU は od を GPU 数で割る。既定リージョンで instances.json に落ちたときも
-  // 同じ計算で priceGpu と一致する (price / count がそのまま priceGpu のため)。
+  // $/GPU は od (regions.json は小数 4 桁) を GPU 数で割ってから 2 桁に丸める。
+  // instances.json に落ちたときは、丸める前の価格から計算済みの priceGpu を使う
+  // (price は 2 桁に丸めてあり、割り直すと 1 セントずれることがある)。
   const count = parseCount(row.count);
-  const gpu = od == null || !(count > 0) ? null : od / count;
+  let gpu = null;
+  if (regionOd == null && od != null && row.priceGpu != null) gpu = row.priceGpu;
+  else if (od != null && count > 0) gpu = roundUsd(od / count);
 
   return { od, gpu, cb };
 }

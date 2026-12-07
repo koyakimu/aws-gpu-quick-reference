@@ -63,7 +63,7 @@ decision_refs: []
 ### AC-008 リージョン別価格の自動更新
 - **Given**: REG-001 の週次更新
 - **When**: `scripts/update-regions.mjs` が走る
-- **Then**: `data/regions.json` の `prices` に、サイズ → リージョン → `od`（インスタンス単位の $/h）と `cb`（GPU 1 枚あたりの $/h）が入る
+- **Then**: `data/regions.json` の `prices` に、サイズ → リージョン → `od`（インスタンス単位の $/h、小数 4 桁まで）と `cb`（GPU 1 枚あたりの $/h、小数 2 桁）が入る。$/GPU は `od` を GPU 数で割ってから小数 2 桁に丸める
 
 ## UI Description
 
