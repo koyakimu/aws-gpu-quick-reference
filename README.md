@@ -6,7 +6,7 @@ NVIDIA GPU を載せた AWS EC2 インスタンスを、スペック・価格・
 
 ## できること
 
-- **比較**: Blackwell から Volta まで全世代のインスタンスを 1 つの表で比較。演算性能（FP32 / TF32 / BF16 / FP16 / FP8 / FP4 / INT8）、VRAM、EFA、PCIe、vCPU、メモリ、NVMe、On-Demand と Capacity Blocks の価格
+- **比較**: Rubin から Volta まで全世代のインスタンスを 1 つの表で比較。演算性能（FP32 / TF32 / BF16 / FP16 / FP8 / FP4 / INT8）、VRAM、EFA、PCIe、vCPU、メモリ、NVMe、On-Demand と Capacity Blocks の価格
 - **リージョン**: インスタンスごとの提供リージョンを On-Demand / Capacity Blocks 別に表示
 - **GPU**: GPU 単体のデータシート値と、機能（FP8、FP4、NVLink、MIG など）への対応
 - **価格リージョンの切替**: ヘッダで選んだリージョンの価格で比較

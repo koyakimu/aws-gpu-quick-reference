@@ -150,6 +150,12 @@ a.chip:hover {
   border-color: var(--fg-dim);
 }
 
+.chip-rubin {
+  color: var(--chip-rubin-fg);
+  background: var(--chip-rubin-bg);
+  border-color: var(--chip-rubin-line);
+}
+
 .chip-blackwell {
   color: var(--chip-blackwell-fg);
   background: var(--chip-blackwell-bg);
@@ -224,6 +230,11 @@ a.chip:hover {
 }
 .table-frame tbody tr:first-child td.band-cell {
   border-top: 0;
+}
+
+.table-frame tr.band-rubin td.band-cell {
+  color: var(--chip-rubin-fg);
+  border-left-color: var(--chip-rubin-fg);
 }
 
 .table-frame tr.band-blackwell td.band-cell {

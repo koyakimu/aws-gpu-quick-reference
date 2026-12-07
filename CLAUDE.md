@@ -85,7 +85,7 @@ GPU タブ上段の「GPU スペック」表と、比較表の FP32 / TF32 / BF1
 
 比較表の FP32 / TF32 Dense / BF16 Dense・Sparse / INT8 Dense・Sparse 列はこのファイルから gpuKey で引く（`compare-view.js` の `specColumn`）。`null` の項目は — になる。比較表の VRAM 列はインスタンス全体の値（`count` × `vramPerGpu`）で、`instances.json` のフィールドは 1 GPU あたりのまま。
 
-`tests/gpu-specs.test.js` が守っている: instances.json の全 gpuKey にエントリがあること、`source` が URL であること、数値フィールドがすべて正数か `null` であること、GPU タブが 15 行描かれること、比較表に FP32 列があること。
+`tests/gpu-specs.test.js` が守っている: instances.json の全 gpuKey にエントリがあること、`source` が URL であること、数値フィールドがすべて正数か `null` であること、GPU タブが 18 行描かれること、比較表に FP32 列があること。
 
 ### インスタンスがまだ無い GPU (data/gpu-specs.json の extraGpus)
 

@@ -27,6 +27,8 @@ AWS EC2 GPU インスタンスに搭載されている GPU の正式名称、デ
 | P5en | NVIDIA H200 | 141 GiB | SXM |
 | P6-B200 | NVIDIA B200 | 179 GiB (1432 GiB / 8 GPU) | SXM |
 | P6-B300 | NVIDIA B300 | 268 GiB (2148 GiB / 8 GPU) | SXM |
+| P7-Rubin | NVIDIA Rubin | 252 GB (2,016 GB / 8 GPU) | SXM |
+| P7-VeraRubin / P7n-VeraRubin | NVIDIA Rubin | 288 GB (1,152 GB / 4 GPU) | Superchip (Vera Rubin NVL72) |
 
 ## データシート出典・演算性能
 
@@ -137,7 +139,26 @@ AWS EC2 GPU インスタンスに搭載されている GPU の正式名称、デ
   - 裏付け: Workstation Edition データシートに「Effective FP4 TOPS with sparsity」と明記。4 PFLOPS はスパース性有効時の値
   - WareDB (https://waredb.com/processor/nvidia-rtx-pro-6000-blackwell) の FP16 Dense: 251.90 (クロック補正後 ~240) も参照
 
+### Rubin SXM (P7-Rubin) / Vera Rubin (P7-VeraRubin / P7n-VeraRubin)
+
+- **データシート:** https://www.nvidia.com/en-us/data-center/hgx/ (HGX Rubin NVL8)、https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/ (Vera Rubin NVL72)、Vera Rubin データシート PDF https://dam-cdn.nvd.orangelogic.com/AssetLink/56p68o47y6f1yucpubl0ump1c0aif422.pdf
+- **AWS:** https://aws.amazon.com/ec2/instance-types/p7/ 、https://docs.aws.amazon.com/ec2/latest/instancetypes/ac.html
+- NVIDIA は NVFP4 Inference をスパース、NVFP4 Training・FP8/FP6・FP16/BF16・TF32 を Dense で公表している。FP4 以外のスパース値は公表されていないため `fp16Sparse` / `fp8Sparse` は `null`
+- **Rubin SXM (P7-Rubin):** HGX Rubin NVL8 の表を 8 で割った値
+  - FP4 Sparse: 400 PFLOPS ÷ 8 = **50,000 TFLOPS** | Dense: 270 PFLOPS ÷ 8 = **33,750 TFLOPS**
+  - FP8 Dense: 130 PFLOPS ÷ 8 = **16,250 TFLOPS**
+  - FP16 Dense: 32 PFLOPS ÷ 8 = **4,000 TFLOPS**
+  - AWS の P7 ページの「270 petaflops of FP4 compute (without sparsity)、130 TB/s」と一致
+  - GPU メモリは AWS 公表の 8 x 252 GB (NVIDIA の表は 8 GPU で 2 TB HBM4 と丸めている)
+- **Vera Rubin (P7-VeraRubin / P7n-VeraRubin):** Vera Rubin NVL72 のページの「NVIDIA Rubin GPU」(1 GPU) の列
+  - FP4 Sparse: **50,000 TFLOPS** | Dense: **35,000 TFLOPS**
+  - FP8 Dense: **17,500 TFLOPS** | FP16 Dense: **4,000 TFLOPS**
+  - GPU メモリ 288 GB HBM4、帯域 19.2 TB/s。AWS の「2,520 petaflops of FP4 (without sparsity)、20.7 TB、1,400 TB/s」(72 GPU) と一致
+- UltraServer (`u-p7-verarubinx72` / `u-p7n-verarubinx72`) の vCPU・メモリ・ストレージ・RDMA 帯域は AWS の P7 ページの UltraServer types の表。EFA の世代 (v5) は UltraServer についてのみ記載があり、`p7-rubin.48xlarge` は帯域 (6,400 Gbps) だけを入れた。`p7-verarubin.88xlarge` / `u-p7-verarubinx72` は RDMA 帯域が N/A のため `efa` は `null`。PCIe の世代は AWS のページに記載が無く `null`
+
 ## 更新履歴
+
+- 2026-12-07: Rubin SXM (P7-Rubin) と Vera Rubin (P7-VeraRubin / P7n-VeraRubin) を追加
 
 - 2026-03-08: RTX PRO Server 6000 の FP16/FP8 をアーキテクチャ導出の推定値として復元 (*付き)
 - 2026-03-07: 初版作成。全 GPU の演算性能を NVIDIA 公式データシートで検証
