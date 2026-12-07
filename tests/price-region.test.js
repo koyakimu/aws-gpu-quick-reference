@@ -104,6 +104,10 @@ describe("the header region selector drives the price columns", () => {
     expect(getPrice(unknown, "us-east-1")).toEqual({ od: 40, gpu: 5, cb: 3 });
     expect(getPrice(unknown, "ap-northeast-1")).toEqual({ od: null, gpu: null, cb: null });
     expect(getRegionPrices("p5.48xlarge", "ap-northeast-1")).toEqual({ od: 68.8, cb: 4.72 });
+
+    // regions.json に載っているサイズは、既定リージョンに値が無くても priceCb (東京優先) で埋めない
+    const tokyoOnly = { size: "g6.xlarge", count: 1, price: 0.8, priceGpu: 0.8, priceCb: 9.99 };
+    expect(getPrice(tokyoOnly, "us-east-1")).toEqual({ od: 0.8, gpu: 0.8, cb: null });
   });
 });
 

@@ -1,8 +1,7 @@
 // CB (Capacity Blocks) 価格を instances 配列に反映する純関数。ネットワークには触らない。
 //
-// ルール (CLAUDE.md):
-// - 東京リージョン (ap-northeast-1) があればその値を使用
-// - ない場合は最も一般的なリージョン (us-east-1 等) を使用
+// ルール (PRC-001 AC-007):
+// - リージョンは 東京 → us-east-1 → us-east-2 → us-west-2 → レートを持つ先頭 の順で選ぶ
 // - 価格は小数点第2位に四捨五入
 import { roundUsd } from "./instances-file.mjs";
 
@@ -84,8 +83,17 @@ export function applyCbPricing(instances, instanceTypes) {
   return { instances: updated, changes };
 }
 
+// フィードが AWS の料金ページを最後に取得した日 (metadata.last_updated の日付部分、UTC)。
+// cbAsOf に使う。フィードの取得は本サイトの更新より頻度が低いことがあるので、
+// 本サイト側の実行日ではなくこちらを「最後に取得元と突き合わせた日」とする。
+export function feedCheckedDate(metadata) {
+  const match = /^\d{4}-\d{2}-\d{2}(?=T|$)/.exec(metadata?.last_updated ?? "");
+  return match ? match[0] : null;
+}
+
 // Trainium / Inferentia は本サイトの対象外 (spec §1) なので警告から除く。
-const OUT_OF_SCOPE_PREFIXES = ["trn", "inf"];
+// UltraServer は "u-trn3x64" のように u- が前に付く。
+const OUT_OF_SCOPE = /^(u-)?(trn|inf)/;
 
 // CB フィードにあって instances.json に無いサイズ。新しい GPU インスタンスの
 // 取りこぼしに気づくための警告用で、更新結果そのものには影響しない。
@@ -93,5 +101,5 @@ export function unmatchedFeedKeys(instances, instanceTypes) {
   const known = new Set(instances.map((row) => row.size));
   return Object.keys(instanceTypes)
     .filter((key) => !known.has(key))
-    .filter((key) => !OUT_OF_SCOPE_PREFIXES.some((prefix) => key.startsWith(prefix)));
+    .filter((key) => !OUT_OF_SCOPE.test(key));
 }

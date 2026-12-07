@@ -174,10 +174,10 @@ export function cbPricesByRegion(instanceTypes, wantedSizes) {
     const perRegion = new Map();
     for (const entry of info?.pricing ?? []) {
       const code = parentRegion(entry?.region_code);
-      const rate = entry?.accelerator_hourly_rate_usd;
-      if (!code || !Number.isFinite(rate)) continue;
+      if (!code || !Number.isFinite(entry?.accelerator_hourly_rate_usd)) continue;
+      const rate = roundUsd(entry.accelerator_hourly_rate_usd);
       const previous = perRegion.get(code);
-      if (previous == null || rate < previous) perRegion.set(code, roundUsd(rate));
+      if (previous == null || rate < previous) perRegion.set(code, rate);
     }
     if (perRegion.size > 0) map.set(size, perRegion);
   }

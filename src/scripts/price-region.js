@@ -59,13 +59,16 @@ export function getRegionPrices(size, region = getPriceRegion()) {
   return { od: entry?.od ?? null, cb: entry?.cb ?? null };
 }
 
-// 表示に使う 1 行分の価格。regions.json に値が無い既定リージョンでは
-// instances.json の値に落とす (regions.json が無いときも今までと同じ数字になる)。
+// 表示に使う 1 行分の価格。regions.json にそのサイズ自体が載っていないとき
+// (regions.json が無い、または追加直後のサイズ) だけ、既定リージョンで
+// instances.json の値に落とす。サイズが載っていれば regions.json を正とし、
+// 選んだリージョンに値が無ければ null にする。instances.json の priceCb は
+// 東京優先で選んだ値なので、既定リージョンで提供の無い行を埋めてはいけない (PRC-001 AC-003)。
 export function getPrice(row, region = getPriceRegion()) {
   const { od: regionOd, cb: regionCb } = getRegionPrices(row.size, region);
-  const isDefault = region === DEFAULT_PRICE_REGION;
-  const od = regionOd ?? (isDefault ? (row.price ?? null) : null);
-  const cb = regionCb ?? (isDefault ? (row.priceCb ?? null) : null);
+  const useRow = region === DEFAULT_PRICE_REGION && regionsFile?.prices?.[row.size] == null;
+  const od = regionOd ?? (useRow ? (row.price ?? null) : null);
+  const cb = regionCb ?? (useRow ? (row.priceCb ?? null) : null);
 
   // $/GPU は od を GPU 数で割る。既定リージョンで instances.json に落ちたときも
   // 同じ計算で priceGpu と一致する (price / count がそのまま priceGpu のため)。

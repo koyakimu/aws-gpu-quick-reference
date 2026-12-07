@@ -76,7 +76,7 @@ function perfCell(value, row) {
 }
 
 // 価格 3 列はヘッダで選んだリージョンの値を出す (price-region.js)。
-// 行が持つ price / priceCb は既定リージョンのフォールバックとしてのみ使われる。
+// 行が持つ price / priceCb は、regions.json にそのサイズが無いときの既定リージョン用。
 function amount(value) {
   return value == null ? EMPTY : value.toFixed(2);
 }
