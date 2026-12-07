@@ -35,7 +35,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # 取得に成功すれば cbAsOf (最終確認日) が変わるので、その日の初回は毎回差分が出る
+          # cbAsOf はフィードの取得日なので、フィードが更新されていない日は差分が出ない
           if git diff --quiet; then
             echo "No pricing changes."
             exit 0

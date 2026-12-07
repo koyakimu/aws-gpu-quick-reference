@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { pickRate, applyCbPricing, unmatchedFeedKeys } from "../scripts/lib/cb-pricing.mjs";
+import { pickRate, applyCbPricing, unmatchedFeedKeys, feedCheckedDate } from "../scripts/lib/cb-pricing.mjs";
+
+describe("feedCheckedDate", () => {
+  it("takes the date part of metadata.last_updated, or null when it is unreadable", () => {
+    expect(feedCheckedDate({ last_updated: "2026-12-01T14:32:59Z" })).toBe("2026-12-01");
+    expect(feedCheckedDate({ last_updated: "yesterday" })).toBeNull();
+    expect(feedCheckedDate(undefined)).toBeNull();
+  });
+});
 
 describe("pickRate", () => {
   it("prefers Tokyo", () => {
@@ -161,7 +169,7 @@ describe("unmatchedFeedKeys", () => {
 
   it("skips Trainium and Inferentia keys", () => {
     expect(
-      unmatchedFeedKeys(instances, { "trn2.48xlarge": {}, "trn1.32xlarge": {}, "inf2.48xlarge": {} }),
+      unmatchedFeedKeys(instances, { "trn2.48xlarge": {}, "trn1.32xlarge": {}, "inf2.48xlarge": {}, "u-trn3x64": {} }),
     ).toEqual([]);
   });
 

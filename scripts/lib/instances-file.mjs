@@ -2,6 +2,8 @@
 // update-od-pricing.mjs と update-cb-pricing.mjs の両方から使う。
 import { readFileSync, writeFileSync } from "node:fs";
 
+export { roundUsd } from "../../src/scripts/format.js";
+
 export const INSTANCES_PATH = new URL("../../data/instances.json", import.meta.url);
 
 export function readInstances() {
@@ -21,10 +23,4 @@ ${body}
 }
 `;
   writeFileSync(INSTANCES_PATH, json);
-}
-
-// 12.355 のような3桁小数を十進で正しく四捨五入する（浮動小数点誤差対策）。
-// 既存の update-cb-pricing.mjs の formatUsd と同じ計算で、返り値だけ数値にした。
-export function roundUsd(value) {
-  return Math.round(Math.round(value * 100000) / 1000) / 100;
 }

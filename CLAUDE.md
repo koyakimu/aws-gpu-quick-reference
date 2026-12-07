@@ -127,7 +127,7 @@ https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/index.
 On-Demand 価格の更新は `node scripts/update-od-pricing.mjs`（`--dry-run` で書き込みなし）。us-east-1 の価格で `price` / `priceGpu` を、東京の有無で `tokyo` を更新する。
 
 - `pricingAsOf` は「最後に Price List と突き合わせた日」（`YYYY-MM-DD`、UTC）。取得と検証が通れば、価格に変更が無くても実行日に書き換える。表示は `formatDate` が言語ごとの日付表記にする
-- サイトに出す日付は 3 つとも「最後に取得元と突き合わせた日」: `pricingAsOf`（On-Demand）、`cbAsOf`（CB）、`regions.json` の `generatedAt`。データに変更が無くても更新が通れば進める。ビルド日は出さない。cron は毎時 0 分を避ける（GitHub Actions の `schedule` が大きく遅れるため）
+- サイトに出す日付は 3 つとも「最後に取得元と突き合わせた日」: `pricingAsOf`（On-Demand）、`cbAsOf`（CB）、`regions.json` の `generatedAt`。データに変更が無くても更新が通れば進める。`cbAsOf` だけは実行日ではなく、CB 価格 JSON が AWS の料金ページを取得した日（`metadata.last_updated`）を入れる。ビルド日は出さない。cron は毎時 0 分を避ける（GitHub Actions の `schedule` が大きく遅れるため）
 - **自動化済み**: `.github/workflows/update-od-pricing.yml` が毎週月曜 17:47 JST の cron と `workflow_dispatch` で実行し、`data/instances.json` を main にコミットして deploy を起動する。手動実行は `gh workflow run update-od-pricing.yml`
 
 #### CB (Capacity Blocks) 価格更新
@@ -141,9 +141,9 @@ JSONの `instance_types.<インスタンス名>.pricing` 配列から `accelerat
 - 価格は数値のまま小数点第2位に四捨五入して保存する
 - CB フィードに東京が載っている行は `tokyo` を `true` にする。`tokyo` は「On-Demand か CB のどちらかで東京から使えるか」なので、CB 側からは `false` に倒さない
 
-判定ロジックは `scripts/lib/cb-pricing.mjs` の純関数（`pickRate` / `applyCbPricing` / `unmatchedFeedKeys`）にあり、`tests/update-cb-pricing.test.js` でテストする。ファイルの読み書きは `scripts/lib/instances-file.mjs` の `readInstances` / `writeInstances` を使う（1 レコード 1 行の書式を保つため、別のシリアライザを書かないこと）。`scripts/update-cb-pricing.mjs` は fetch と入出力だけの薄い CLI で、フィードにあって `instances.json` に無いサイズを `warning: no row for <key>` として stderr に出す（trn / inf 系は対象外なので除く）。
+判定ロジックは `scripts/lib/cb-pricing.mjs` の純関数（`pickRate` / `applyCbPricing` / `feedCheckedDate` / `unmatchedFeedKeys`）にあり、`tests/update-cb-pricing.test.js` でテストする。ファイルの読み書きは `scripts/lib/instances-file.mjs` の `readInstances` / `writeInstances` を使う（1 レコード 1 行の書式を保つため、別のシリアライザを書かないこと）。`scripts/update-cb-pricing.mjs` は fetch と入出力だけの薄い CLI で、フィードにあって `instances.json` に無いサイズを `warning: no row for <key>` として stderr に出す（trn / inf 系は対象外なので除く）。
 
-**この更新は自動化済み**: `.github/workflows/update-cb-pricing.yml` が毎日 18:17 JST と `repository_dispatch`（`cb-pricing-updated`）で `scripts/update-cb-pricing.mjs` を実行し、`cbAsOf`（CB 価格の最終確認日、UTC）を実行日にして `data/instances.json` を main にコミットして deploy を起動する。手動実行は `gh workflow run update-cb-pricing.yml` または `node scripts/update-cb-pricing.mjs`。
+**この更新は自動化済み**: `.github/workflows/update-cb-pricing.yml` が毎日 18:17 JST と `repository_dispatch`（`cb-pricing-updated`）で `scripts/update-cb-pricing.mjs` を実行し、`cbAsOf`（CB 価格の最終確認日、UTC）をフィードの `metadata.last_updated` の日付にして、差分があれば `data/instances.json` を main にコミットして deploy を起動する。手動実行は `gh workflow run update-cb-pricing.yml` または `node scripts/update-cb-pricing.mjs`（`--dry-run` で書き込みなし）。
 
 #### リージョン別の提供有無と価格 (data/regions.json)
 
@@ -160,12 +160,13 @@ JSONの `instance_types.<インスタンス名>.pricing` 配列から `accelerat
 ```
 
 - AWS Price List の `region_index.json` から通常リージョン (Local Zone と GovCloud を除く 34 件) を取り、各リージョンの `index.json` をストリームで走査する。`products` で Linux / Shared の提供有無を、`terms.OnDemand` で時間単価を採る。走査器は `scripts/lib/od-pricing.mjs` の `scanPriceListFull` 1 本で、`update-od-pricing.mjs`（us-east-1 のみ）と共有する
+- `od` は小数 4 桁まで残す（2 桁に丸めてから GPU 数で割ると $/GPU が 1 セントずれるため。表示側が割ってから 2 桁に丸める）。`cb` は小数 2 桁
 - 価格の条件は Linux / Shared / Used / preInstalledSw NA / BYOL 以外、複数該当時は最安。提供有無の判定はそれより緩く Linux / Shared だけを見る
 - Capacity Blocks 側は CB 価格 JSON の `instance_types.<size>.pricing[]` から `region_code`（Local Zone は親リージョンに寄せる）と `accelerator_hourly_rate_usd` を取る
 - `terms` まで読むため 1 リージョン 300〜480MB を丸ごと落とす（提供有無だけを見ていた頃の 2〜3 倍）。実測は 34 リージョンで転送 10〜15GB・2〜5 分（回線次第。CI の `timeout-minutes` は 90）
 - 1 リージョンの取得失敗では止まらない。そのリージョンは前回値を保持して警告のみ（価格は前回の `od` だけ戻し、`cb` は今回の値を使う）。全リージョン失敗のときだけ終了コード 1
 - `availability` / `prices` のリージョンキーは並列走査の完了順ではなくリージョンコード順に揃える。実行ごとにキー順が変わると `sameExceptGeneratedAt` が毎回「差分あり」と判定してしまうため
-- UI 側はヘッダの `#price-region` で選んだリージョンの価格を `src/scripts/price-region.js` 経由で読む。既定は `us-east-1` で、`prices` に値が無ければ `instances.json` の `price` / `priceCb` に落ちる
+- UI 側はヘッダの `#price-region` で選んだリージョンの価格を `src/scripts/price-region.js` 経由で読む。既定は `us-east-1` で、`prices` にそのサイズ自体が無いときだけ `instances.json` の `price` / `priceCb` に落ちる（サイズが載っていてリージョンの値が無ければ「—」）
 
 **自動化済み**: `.github/workflows/update-regions.yml` が毎週月曜 18:37 JST の cron と `workflow_dispatch` で実行し、全リージョンの取得が通れば `generatedAt` を進めて main にコミットして deploy を起動する。手動実行は `gh workflow run update-regions.yml` または `node scripts/update-regions.mjs`（`--dry-run` で書き込みなし）。
 
