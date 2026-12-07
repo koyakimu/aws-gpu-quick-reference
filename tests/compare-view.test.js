@@ -96,7 +96,7 @@ describe("COLUMN_GROUPS and COMPARE_COLUMNS", () => {
     expect(keys).toContain("price");
     expect(keys).toContain("priceGpu");
     expect(keys).toContain("priceCb");
-    expect(keys).toContain("tokyo");
+    expect(keys).toContain("availability");
   });
 
   it("puts the GPU chip before the EC2 family (NVIDIA-side first)", () => {

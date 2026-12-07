@@ -1,11 +1,11 @@
 // 比較表 (Compare タブ)。列定義・フィルタ・行数表示・状態の保存を持ち、
 // 描画そのものは table-engine.js に任せる。
-import { createTable, EMPTY } from "./table-engine.js";
+import { createTable, EMPTY, availabilityCell } from "./table-engine.js";
 import { GPU_DATA, EC2_LINKS, GPU_DATASHEET_LINKS } from "./gpu-data.js";
 import { parseCount, formatNumber, roundUsd } from "./format.js";
 import { t } from "./i18n.js";
 import { REGIONS_FILE } from "./regions-data.js";
-import { getPrice, getPriceRegion, regionLabel, PRICE_REGION_EVENT } from "./price-region.js";
+import { getPrice, getAvailability, getPriceRegion, regionLabel, PRICE_REGION_EVENT } from "./price-region.js";
 import { GPU_SPECS } from "./gpu-specs-data.js";
 import {
   buildFamilyCheckboxes,
@@ -87,6 +87,9 @@ function onDemandCell(_value, row) {
   if (od == null) return cb == null ? EMPTY : t("table.cbOnly");
   return roundUsd(od).toFixed(2);
 }
+
+// 提供列の並べ替え: 両方 > On-Demand のみ > CB のみ。提供なしは末尾。
+const AVAILABILITY_RANK = { both: 3, od: 2, cb: 1 };
 
 function priceColumn(key, labelKey, pick) {
   return {
@@ -187,9 +190,15 @@ export const COMPARE_COLUMNS = [
   },
   priceColumn("priceGpu", "table.perGpu", (price) => price.gpu),
   priceColumn("priceCb", "table.cb", (price) => price.cb),
-  // 東京の提供有無は選んだ価格リージョンと無関係なので、見出し行では価格グループから外す
-  // (列の表示切替は今までどおり価格グループと一緒)。
-  { key: "tokyo", group: "price", headerGroup: "tokyo", labelKey: "table.tokyo", type: "flag" },
+  // 選んだ価格リージョンでの提供状況 (OD / CB)。価格が「—」の理由がその場で分かるようにする。
+  {
+    key: "availability",
+    group: "price",
+    labelKey: "table.availability",
+    type: "availability",
+    format: (_value, row) => availabilityCell(getAvailability(row)),
+    sortValue: (row) => AVAILABILITY_RANK[getAvailability(row)] ?? null,
+  },
 ];
 
 export function defaultState() {
@@ -284,7 +293,7 @@ export function initCompareView({ rows = GPU_DATA, regionsFile = REGIONS_FILE } 
     },
     // 価格列の真上に、どのリージョンの価格かを出す (PRC-001 AC-001)。
     groupHeader(group) {
-      if (group === "gpu" || group === "tokyo") return "";
+      if (group === "gpu") return "";
       if (group === "price") return `${t("groups.price")} · ${regionLabel()}`;
       return t(`groups.${group}`);
     },

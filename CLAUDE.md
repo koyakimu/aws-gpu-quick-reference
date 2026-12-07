@@ -69,6 +69,8 @@ tests/                    # Vitest（jsdom）
   est, efa, pcie, vcpu, mem, nvme, price, priceGpu, priceCb, tokyo, addedAt }
 ```
 
+`tokyo` は更新スクリプトが保守しているが、画面には出していない（比較表の「提供」列は `regions.json` の `availability` を選択中の価格リージョンで引く）。
+
 `price` / `priceGpu` / `priceCb` は数値または `null`（= 提供なし）。比較表は小数 2 桁で出し、`null` は「—」になる。
 
 ### GPU スペック (data/gpu-specs.json)

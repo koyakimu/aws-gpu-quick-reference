@@ -60,6 +60,15 @@ export function getRegionPrices(size, region = getPriceRegion()) {
   return { od: entry?.od ?? null, cb: entry?.cb ?? null };
 }
 
+// 選んだリージョンでの提供状況: "od" / "cb" / "both" / null (提供なし)。
+// regions.json が無いビルドでは、既定リージョンに限り instances.json の価格の有無から決める。
+export function getAvailability(row, region = getPriceRegion()) {
+  if (regionsFile) return regionsFile.availability?.[row.size]?.[region] ?? null;
+  if (region !== DEFAULT_PRICE_REGION) return null;
+  if (row.price != null) return row.priceCb != null ? "both" : "od";
+  return row.priceCb != null ? "cb" : null;
+}
+
 // 表示に使う 1 行分の価格。regions.json にそのサイズ自体が載っていないとき
 // (regions.json が無い、または追加直後のサイズ) だけ、既定リージョンで
 // instances.json の値に落とす。サイズが載っていれば regions.json を正とし、

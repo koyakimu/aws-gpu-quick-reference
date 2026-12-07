@@ -31,7 +31,7 @@ export const en = {
     onDemand: "$/h",
     perGpu: "$/GPU",
     cb: "$/GPU(CB)",
-    tokyo: "Tokyo",
+    availability: "Offered",
     cbOnly: "CB Only",
   },
   generations: {
