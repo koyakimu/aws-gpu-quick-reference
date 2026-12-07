@@ -3,6 +3,9 @@
 import instancesFile from "../../data/instances.json";
 
 export const EC2_LINKS = {
+    "P7-Rubin": "https://aws.amazon.com/ec2/instance-types/p7/",
+    "P7-VeraRubin": "https://aws.amazon.com/ec2/instance-types/p7/",
+    "P7n-VeraRubin": "https://aws.amazon.com/ec2/instance-types/p7/",
     "P6-B300": "https://aws.amazon.com/ec2/instance-types/p6/",
     "P6-B200": "https://aws.amazon.com/ec2/instance-types/p6/",
     "P6e-GB200": "https://aws.amazon.com/ec2/instance-types/p6/",
@@ -26,6 +29,8 @@ export const EC2_LINKS = {
 };
 
 export const GPU_DATASHEET_LINKS = {
+    "Rubin": "https://www.nvidia.com/en-us/data-center/hgx/",
+    "Vera Rubin": "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/",
     "B300": "https://www.nvidia.com/en-us/data-center/dgx-b300/",
     "B200": "https://www.nvidia.com/en-us/data-center/dgx-b200/",
     "GB200": "https://www.nvidia.com/en-us/data-center/gb200-nvl72/",

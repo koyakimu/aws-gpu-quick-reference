@@ -48,7 +48,7 @@ decision_refs:
 ### AC-006 世代の色分け
 - **Given**: 比較表または GPU スペック表が出ている
 - **When**: GPU のチップを見る
-- **Then**: 世代ごとに色が違う（Blackwell 紫、Hopper 青、Ada 青緑、Ampere 黄緑、Turing / Volta グレー）
+- **Then**: 世代ごとに色が違う（Rubin ピンク、Blackwell 紫、Hopper 青、Ada 青緑、Ampere 黄緑、Turing / Volta グレー）
 
 ### AC-007 文字と数値
 - **Given**: 表が出ている

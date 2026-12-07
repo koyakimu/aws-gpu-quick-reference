@@ -470,7 +470,7 @@ describe("initCompareView", () => {
   it("builds a generation button for every generation in the real data", () => {
     initCompareView();
     const gens = [...document.querySelectorAll("#gen-filters [data-gen]")].map((b) => b.dataset.gen);
-    expect(gens).toEqual(["blackwell", "hopper", "ada", "ampere", "turing", "volta"]);
+    expect(gens).toEqual(["rubin", "blackwell", "hopper", "ada", "ampere", "turing", "volta"]);
   });
 
   it("does not throw when the panel is absent", () => {

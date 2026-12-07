@@ -11,6 +11,30 @@
     { "key": "ecc" }
   ],
   "gpus": {
+    "rubin": {
+      "fp8": true,
+      "fp4": true,
+      "nvlink": true,
+      "mig": "partial",
+      "transformerEngine": true,
+      "confidentialCompute": true,
+      "nvenc": "partial",
+      "rtCores": false,
+      "ecc": "partial",
+      "notes": { "mig": "NVIDIA の製品ページ・データシートに記載が無く未確認", "nvenc": "NVIDIA の製品ページ・データシートに記載が無く未確認", "ecc": "NVIDIA の製品ページ・データシートに記載が無く未確認" }
+    },
+    "vera-rubin": {
+      "fp8": true,
+      "fp4": true,
+      "nvlink": true,
+      "mig": "partial",
+      "transformerEngine": true,
+      "confidentialCompute": true,
+      "nvenc": "partial",
+      "rtCores": false,
+      "ecc": "partial",
+      "notes": { "mig": "NVIDIA の製品ページ・データシートに記載が無く未確認", "nvenc": "NVIDIA の製品ページ・データシートに記載が無く未確認", "ecc": "NVIDIA の製品ページ・データシートに記載が無く未確認" }
+    },
     "gb300": {
       "fp8": true,
       "fp4": true,
@@ -201,6 +225,8 @@
     }
   },
   "sources": {
+    "rubin": "https://www.nvidia.com/en-us/data-center/hgx/",
+    "vera-rubin": "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/",
     "gb300": "https://www.nvidia.com/en-us/data-center/gb300-nvl72/",
     "b300": "https://www.nvidia.com/en-us/data-center/dgx-b300/",
     "b200": "https://www.nvidia.com/en-us/data-center/dgx-b200/",

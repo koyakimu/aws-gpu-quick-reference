@@ -48,7 +48,7 @@ describe("GPU tab rendering", () => {
     initGpuSpecsView();
 
     const bodyRows = [...document.querySelectorAll("#gpu-specs-table tbody tr")];
-    expect(bodyRows).toHaveLength(16);
+    expect(bodyRows).toHaveLength(18);
 
     const groupHead = document.querySelector("#gpu-specs-table thead tr.group-head");
     expect(groupHead).not.toBeNull();
@@ -56,7 +56,7 @@ describe("GPU tab rendering", () => {
     expect(spans).toEqual([1, 17, 2, 1]);
 
     // 先頭列は世代チップつきのデータシートリンク。
-    expect(bodyRows[0].querySelector("td.sticky a.chip")?.textContent).toBe("B300");
+    expect(bodyRows[0].querySelector("td.sticky a.chip")?.textContent).toBe("Rubin");
   });
 
   // インスタンスがまだ無い GB300 も extraGpus の指定で GB200 の直後に出す。

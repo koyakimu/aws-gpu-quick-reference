@@ -25,7 +25,7 @@ describe("GPU_DATA integrity", () => {
   });
 
   it("all gen values are valid", () => {
-    const validGens = ["blackwell", "hopper", "ada", "ampere", "turing", "volta"];
+    const validGens = ["rubin", "blackwell", "hopper", "ada", "ampere", "turing", "volta"];
     GPU_DATA.forEach((row, i) => {
       expect(validGens, `row ${i}: gen="${row.gen}"`).toContain(row.gen);
     });
@@ -136,6 +136,8 @@ describe("GPU_DATASHEET_LINKS", () => {
 
 // instances.json の gpu 名 -> specs JSON の gpu_name
 const SPEC_NAMES = {
+  "Rubin": "Rubin SXM",
+  "Vera Rubin": "Vera Rubin",
   "B300": "B300 SXM",
   "B200": "B200 SXM",
   "GB200": "GB200",

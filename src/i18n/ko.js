@@ -35,6 +35,7 @@ export const ko = {
     cbOnly: "CB 전용",
   },
   generations: {
+    rubin: "Rubin",
     blackwell: "Blackwell",
     hopper: "Hopper",
     ada: "Ada Lovelace",

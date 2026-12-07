@@ -132,6 +132,12 @@
 }
 
 /* 世代フィルタのボタンは、選択中は世代の色をまとう。旧・凡例の代わり */
+.ctl.gen-rubin.on {
+  color: var(--chip-rubin-fg);
+  background: var(--chip-rubin-bg);
+  border-color: var(--chip-rubin-line);
+}
+
 .ctl.gen-blackwell.on {
   color: var(--chip-blackwell-fg);
   background: var(--chip-blackwell-bg);

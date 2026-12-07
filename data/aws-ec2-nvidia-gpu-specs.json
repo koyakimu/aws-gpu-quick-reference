@@ -2,7 +2,7 @@
   "metadata": {
     "title": "AWS EC2 NVIDIA GPU Specifications",
     "description": "AWS EC2で提供されているNVIDIA GPUの演算性能一覧",
-    "last_updated": "2026-09-07",
+    "last_updated": "2026-12-07",
     "notes": {
       "sparsity": "with_sparsity=trueの値はスパース性あり。Dense（密）は半分の値",
       "tensor_core": "FP16 TFLOPSはTensor Core使用時の値",
@@ -14,7 +14,8 @@
       "a10g_source": "A10G は AWS 専用モデルで単独のデータシートが無い。AWS の G5 ページ (https://aws.amazon.com/ec2/instance-types/g5/) は FP16 TFLOPS を公表していない (250 TOPS のみ) ため、NVIDIA A10 製品ページ (https://www.nvidia.com/en-us/data-center/products/a10-gpu/) の FP16 Tensor Core 125 TFLOPS (Dense) / 250 TFLOPS (Sparse) を採用した",
       "l40s_source": "L40S の FP16 Dense は NVIDIA L40S 製品ページ (https://www.nvidia.com/en-us/data-center/l40s/) の 362.05 TFLOPS。Sparse は 733 TFLOPS でちょうど 2 倍ではない",
       "rtx_pro_estimates": "RTX PRO 6000 Blackwell SE の FP16/FP8/FP4 は NVIDIA 公式データシートの丸めた PFLOPS 表記 (FP4 4 PFLOPS / FP8 2 PFLOPS / FP16 1 PFLOPS、いずれもスパース値) をそのまま採用した。Dense はその半分。丸めた公表値なので厳密な TFLOPS ではなく、instances.json 側は est: true を付けている",
-      "rtx_pro_4500_source": "RTX PRO 4500 Blackwell SE の FP4/FP8/FP16 は NVIDIA 公式ページの公表値 (1.6 PFLOPS / 811 TFLOPS / 406 TFLOPS) をスパース値として扱い、Dense はその半分とした (est: true)"
+      "rtx_pro_4500_source": "RTX PRO 4500 Blackwell SE の FP4/FP8/FP16 は NVIDIA 公式ページの公表値 (1.6 PFLOPS / 811 TFLOPS / 406 TFLOPS) をスパース値として扱い、Dense はその半分とした (est: true)",
+      "rubin_source": "Rubin の FP4 は NVFP4 Inference (スパース) と NVFP4 Training (Dense) が別々に公表されているため fp4_dense_tflops を明示する。FP8 / FP16 は Dense 値だけが公表されている。Rubin SXM は HGX Rubin NVL8 の表を 8 で割った値で、memory_gb は AWS p7-rubin.48xlarge の公表値 (8 x 252 GB。NVIDIA の表は 8 GPU で 2 TB と丸めている)。Vera Rubin は Vera Rubin NVL72 のページの 1 GPU の列"
     },
     "sources": [
       "https://www.nvidia.com/en-us/data-center/",
@@ -220,6 +221,38 @@
       "memory_gb": 16,
       "is_aws_custom": true,
       "datasheet_url": "https://www.nvidia.com/en-us/data-center/tesla-t4/"
+    },
+    {
+      "gpu_name": "Rubin SXM",
+      "ec2_instance": ["P7-Rubin"],
+      "architecture": "Rubin",
+      "form_factor": "SXM",
+      "fp16_tflops": 4000,
+      "fp16_with_sparsity": false,
+      "fp8_tflops": 16250,
+      "fp8_with_sparsity": false,
+      "fp4_tflops": 50000,
+      "fp4_with_sparsity": true,
+      "fp4_dense_tflops": 33750,
+      "memory_gb": 252,
+      "is_aws_custom": false,
+      "datasheet_url": "https://www.nvidia.com/en-us/data-center/hgx/"
+    },
+    {
+      "gpu_name": "Vera Rubin",
+      "ec2_instance": ["P7-VeraRubin", "P7n-VeraRubin"],
+      "architecture": "Rubin",
+      "form_factor": "Superchip",
+      "fp16_tflops": 4000,
+      "fp16_with_sparsity": false,
+      "fp8_tflops": 17500,
+      "fp8_with_sparsity": false,
+      "fp4_tflops": 50000,
+      "fp4_with_sparsity": true,
+      "fp4_dense_tflops": 35000,
+      "memory_gb": 288,
+      "is_aws_custom": false,
+      "datasheet_url": "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/"
     }
   ]
 }

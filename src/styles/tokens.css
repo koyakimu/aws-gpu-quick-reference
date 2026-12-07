@@ -38,6 +38,9 @@
   --chip-fg: #a9adb5;
   --chip-bg: #232529;
   --chip-line: #2e3035;
+  --chip-rubin-fg: #ff9ec7;
+  --chip-rubin-bg: #2e1a24;
+  --chip-rubin-line: #5a2c42;
   --chip-blackwell-fg: #c4b5ff;
   --chip-blackwell-bg: #211f30;
   --chip-blackwell-line: #3c3560;
@@ -123,6 +126,9 @@
   --chip-fg: #5c6068;
   --chip-bg: #f0f0f3;
   --chip-line: #e1e2e6;
+  --chip-rubin-fg: #b8256a;
+  --chip-rubin-bg: #fdeef5;
+  --chip-rubin-line: #f6cfe0;
   --chip-blackwell-fg: #5b45c7;
   --chip-blackwell-bg: #f2effd;
   --chip-blackwell-line: #d9d2f7;

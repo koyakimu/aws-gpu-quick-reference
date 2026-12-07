@@ -35,6 +35,7 @@ export const ja = {
     cbOnly: "CB専用",
   },
   generations: {
+    rubin: "Rubin",
     blackwell: "Blackwell",
     hopper: "Hopper",
     ada: "Ada Lovelace",
