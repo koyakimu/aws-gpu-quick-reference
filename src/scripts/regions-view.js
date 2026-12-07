@@ -18,22 +18,9 @@ import {
 } from "./filter-bar.js";
 import { t } from "./i18n.js";
 
-// scripts/lib/regions.mjs の regionGroup と同じ対応表。表示側は Node のスクリプトを
-// import できないので、5 行だけ写している。増やすときは両方直すこと。
-const GROUP_PREFIXES = [
-  ["na", ["us-", "ca-", "mx-"]],
-  ["sa", ["sa-"]],
-  ["eu", ["eu-"]],
-  ["meaf", ["me-", "il-", "af-"]],
-  ["ap", ["ap-"]],
-];
+import { regionGroup } from "./format.js";
 
-export function regionGroup(code) {
-  for (const [group, prefixes] of GROUP_PREFIXES) {
-    if (prefixes.some((prefix) => code.startsWith(prefix))) return group;
-  }
-  return "other";
-}
+export { regionGroup };
 
 // 提供状況の小さな色付きピル。OD は青系 (Hopper チップと同系)、CB はアクセントの琥珀。
 // 「両方」は 2 つ並べる。素の "OD+CB" より、列を横に流し読みしたときに拾いやすい。

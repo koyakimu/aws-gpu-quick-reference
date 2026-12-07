@@ -151,14 +151,16 @@ function buildHead(columns, state, i18n) {
 
 // 列グループの見出し行 (ヘッダ 1 段目)。隣り合う同じ group の列を colspan でまとめる。
 // groupHeader(group) が空文字を返した列は見出しなしのセルになる (固定列など)。
+// 列が headerGroup を持てば、見出し行ではそちらでまとめる (表示切替の group とは別にできる)。
 function buildGroupHead(columns, groupHeader) {
   const tr = document.createElement("tr");
   tr.className = "group-head";
+  const groupOf = (column) => column.headerGroup ?? column.group;
 
   for (let i = 0; i < columns.length; ) {
-    const group = columns[i].group;
+    const group = groupOf(columns[i]);
     let span = 1;
-    while (i + span < columns.length && columns[i + span].group === group) span++;
+    while (i + span < columns.length && groupOf(columns[i + span]) === group) span++;
 
     const th = document.createElement("th");
     th.colSpan = span;

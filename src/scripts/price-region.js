@@ -2,7 +2,8 @@
 // 比較タブの「選択リージョンで提供のみ」(#only-in-region) もこのリージョンを基準に行を絞る。
 import { REGIONS_FILE } from "./regions-data.js";
 import { PRICING_META } from "./gpu-data.js";
-import { parseCount, roundUsd } from "./format.js";
+import { parseCount, roundUsd, regionGroup } from "./format.js";
+import { t } from "./i18n.js";
 
 export const PRICE_REGION_EVENT = "price-region-changed";
 export const STORAGE_KEY = "gpu-ref-price-region";
@@ -81,6 +82,42 @@ export function getPrice(row, region = getPriceRegion()) {
   return { od, gpu, cb };
 }
 
+// "US East (N. Virginia)" -> "N. Virginia"。括弧が無い名前はそのまま返す。
+function shortName(name) {
+  return /\(([^)]+)\)\s*$/.exec(name ?? "")?.[1] ?? name ?? "";
+}
+
+// 画面に出すリージョンの呼び名: "us-east-1 (N. Virginia)"。regions.json に無ければコードだけ。
+// コードだけでは場所が分からない人向けに、AWS の表示名の都市部分を添える (PRC-001 AC-001)。
+export function regionLabel(code = getPriceRegion()) {
+  const region = (regionsFile?.regions ?? []).find((entry) => entry.code === code);
+  const name = shortName(region?.name);
+  return name ? `${code} (${name})` : code;
+}
+
+// 選択肢を地理グループ (北米 / 南米 / 欧州 / 中東・アフリカ / アジア太平洋) の optgroup にまとめる。
+// regions.json の regions は地理グループ順に並んでいるので、順番はそのまま使う。
+function buildOptions(select) {
+  const fragment = document.createDocumentFragment();
+  let group = null;
+  let box = null;
+  for (const region of regionsFile.regions) {
+    const next = regionGroup(region.code);
+    if (next !== group) {
+      group = next;
+      box = document.createElement("optgroup");
+      box.label = t(`regionGroups.${group}`);
+      fragment.appendChild(box);
+    }
+    const option = document.createElement("option");
+    option.value = region.code;
+    option.textContent = regionLabel(region.code);
+    box.appendChild(option);
+  }
+  select.replaceChildren(fragment);
+  select.value = getPriceRegion();
+}
+
 // ヘッダのリージョン選択。regions.json が無ければ出さない (REG-001 と同じ方針)。
 export function initPriceRegionSelect() {
   const select = document.getElementById("price-region");
@@ -90,19 +127,12 @@ export function initPriceRegionSelect() {
     return;
   }
 
-  const fragment = document.createDocumentFragment();
-  for (const region of regionsFile.regions) {
-    const option = document.createElement("option");
-    option.value = region.code;
-    option.textContent = region.code;
-    option.title = region.name;
-    fragment.appendChild(option);
-  }
-  select.replaceChildren(fragment);
-  select.value = getPriceRegion();
+  buildOptions(select);
   select.hidden = false;
 
   select.addEventListener("change", () => {
     setPriceRegion(select.value);
   });
+  // optgroup の見出しは言語ごとに違う
+  document.addEventListener("lang-changed", () => buildOptions(select));
 }

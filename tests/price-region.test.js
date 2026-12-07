@@ -88,12 +88,19 @@ describe("the header region selector drives the price columns", () => {
     expect(select.hidden).toBe(false);
     expect([...select.options].map((o) => o.value)).toEqual(["us-east-1", "ap-northeast-1"]);
     expect(select.value).toBe("us-east-1");
+    // 選択肢は都市名つきで、地理グループの optgroup に入る
+    expect(select.selectedOptions[0].textContent).toBe("us-east-1 (N. Virginia)");
+    expect([...select.querySelectorAll("optgroup")]).toHaveLength(2);
+    // 価格列の真上のグループ見出しに、選択中のリージョンが出る
+    const priceHead = () => [...document.querySelectorAll("#compare-table thead tr.group-head th")].at(-2).textContent;
+    expect(priceHead()).toContain("us-east-1 (N. Virginia)");
     expect(priceCells("p5.48xlarge")).toEqual({ od: "55.04", gpu: "6.88", cb: "5.19" });
 
     select.value = "ap-northeast-1";
     select.dispatchEvent(new Event("change"));
 
     expect(getPriceRegion()).toBe("ap-northeast-1");
+    expect(priceHead()).toContain("ap-northeast-1 (Tokyo)");
     expect(localStorage.getItem("gpu-ref-price-region")).toBe("ap-northeast-1");
     expect(priceCells("p5.48xlarge")).toEqual({ od: "68.80", gpu: "8.60", cb: "4.72" });
     // 東京に価格が無い行は 3 列とも空欄になる (行自体は残す)

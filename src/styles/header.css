@@ -220,18 +220,10 @@ select.ctl {
   color: var(--fg-muted);
 }
 
-/* ヘッダの価格リージョン選択。キャプションの一部に見えるよう小さく詰める */
+/* ヘッダの価格リージョン選択。価格列と計算ツールを切り替える操作なので、
+   キャプションではなく他の .ctl と同じ見た目のコントロールにする */
 #price-region {
-  padding: 1px var(--sp-1);
-  font-size: var(--fs-xs);
-  color: var(--fg-muted);
-  background: none;
-  border-color: transparent;
-}
-#price-region:hover,
-#price-region:focus {
-  color: var(--fg);
-  border-color: var(--line);
+  font-size: var(--fs-sm);
 }
 #price-region[hidden] {
   display: none;

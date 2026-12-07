@@ -5,7 +5,7 @@ import { GPU_DATA, EC2_LINKS, GPU_DATASHEET_LINKS } from "./gpu-data.js";
 import { parseCount, formatNumber, roundUsd } from "./format.js";
 import { t } from "./i18n.js";
 import { REGIONS_FILE } from "./regions-data.js";
-import { getPrice, getPriceRegion, PRICE_REGION_EVENT } from "./price-region.js";
+import { getPrice, getPriceRegion, regionLabel, PRICE_REGION_EVENT } from "./price-region.js";
 import { GPU_SPECS } from "./gpu-specs-data.js";
 import {
   buildFamilyCheckboxes,
@@ -187,7 +187,9 @@ export const COMPARE_COLUMNS = [
   },
   priceColumn("priceGpu", "table.perGpu", (price) => price.gpu),
   priceColumn("priceCb", "table.cb", (price) => price.cb),
-  { key: "tokyo", group: "price", labelKey: "table.tokyo", type: "flag" },
+  // 東京の提供有無は選んだ価格リージョンと無関係なので、見出し行では価格グループから外す
+  // (列の表示切替は今までどおり価格グループと一緒)。
+  { key: "tokyo", group: "price", headerGroup: "tokyo", labelKey: "table.tokyo", type: "flag" },
 ];
 
 export function defaultState() {
@@ -279,6 +281,12 @@ export function initCompareView({ rows = GPU_DATA, regionsFile = REGIONS_FILE } 
       state.sortKey = next.sortKey;
       state.sortDir = next.sortDir;
       update();
+    },
+    // 価格列の真上に、どのリージョンの価格かを出す (PRC-001 AC-001)。
+    groupHeader(group) {
+      if (group === "gpu" || group === "tokyo") return "";
+      if (group === "price") return `${t("groups.price")} · ${regionLabel()}`;
+      return t(`groups.${group}`);
     },
     i18n: t,
   });
