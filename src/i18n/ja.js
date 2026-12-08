@@ -31,7 +31,7 @@ export const ja = {
     onDemand: "$/h",
     perGpu: "$/GPU",
     cb: "$/GPU(CB)",
-    tokyo: "東京",
+    availability: "提供",
     cbOnly: "CB専用",
   },
   generations: {

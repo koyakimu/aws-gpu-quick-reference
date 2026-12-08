@@ -19,6 +19,24 @@ const RANKS = {
 
 const AVAILABILITY_LABELS = { both: "OD+CB", od: "OD", cb: "CB" };
 
+// 提供状況の小さな色付きピル。OD は青系 (Hopper チップと同系)、CB はアクセントの琥珀。
+// 「両方」は 2 つ並べる。素の "OD+CB" より、列を流し読みしたときに拾いやすい。
+// リージョンタブの各列と、比較タブの「提供」列が format フックで使う。
+export function availabilityPill(kind) {
+  const pill = document.createElement("span");
+  pill.className = `avail avail-${kind}`;
+  pill.textContent = kind === "od" ? "OD" : "CB";
+  return pill;
+}
+
+export function availabilityCell(value) {
+  if (value !== "od" && value !== "cb" && value !== "both") return EMPTY;
+  const fragment = document.createDocumentFragment();
+  if (value !== "cb") fragment.appendChild(availabilityPill("od"));
+  if (value !== "od") fragment.appendChild(availabilityPill("cb"));
+  return fragment;
+}
+
 // null / undefined / 空文字は「値なし」。ソートでは常に末尾、表示では EMPTY。
 function isBlank(value) {
   return value == null || value === "";

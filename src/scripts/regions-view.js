@@ -4,7 +4,7 @@
 // 地理グループを上段に置く 2 段見出しは table-engine が 1 段しか描けないため
 // 見送った。代わりに列を地理グループ順に並べ、グループ単位の表示切替バーを表の上に
 // 置き、各列の <th> に正式名のツールチップを出している。
-import { createTable, EMPTY } from "./table-engine.js";
+import { createTable, EMPTY, availabilityPill, availabilityCell } from "./table-engine.js";
 import { GPU_DATA } from "./gpu-data.js";
 import { REGIONS_FILE } from "./regions-data.js";
 import { loadState, saveState, filterRows, formatRowCount, COMPARE_STATE_EVENT } from "./compare-view.js";
@@ -22,24 +22,7 @@ import { regionGroup } from "./format.js";
 
 export { regionGroup };
 
-// 提供状況の小さな色付きピル。OD は青系 (Hopper チップと同系)、CB はアクセントの琥珀。
-// 「両方」は 2 つ並べる。素の "OD+CB" より、列を横に流し読みしたときに拾いやすい。
-export function availabilityPill(kind) {
-  const pill = document.createElement("span");
-  pill.className = `avail avail-${kind}`;
-  pill.textContent = kind === "od" ? "OD" : "CB";
-  return pill;
-}
-
-// table-engine の availability 既定描画 ("OD+CB" 等のテキスト) は他のタブも使うので
-// 触らず、この列だけ format フックで Node を返して差し替える。
-export function availabilityCell(value) {
-  if (value !== "od" && value !== "cb" && value !== "both") return EMPTY;
-  const fragment = document.createDocumentFragment();
-  if (value !== "cb") fragment.appendChild(availabilityPill("od"));
-  if (value !== "od") fragment.appendChild(availabilityPill("cb"));
-  return fragment;
-}
+export { availabilityPill, availabilityCell };
 
 // regions.json の並び (地理グループ順) をそのまま列の並びにする。
 export function availabilityColumns(regions) {

@@ -1,7 +1,7 @@
 ---
 spec_id: "REF-001"
 context: "Compare"
-version: 3
+version: 4
 issue_ref: null
 title: "GPU インスタンス比較表（Compare タブ）"
 decision_refs: []
@@ -32,7 +32,7 @@ decision_refs: []
 | Performance | FP16 CUDA、FP32、TF32 Dense、BF16 Dense / Sparse、FP16 Dense / Sparse、FP8 Dense / Sparse、FP4 Dense / Sparse、INT8 Dense / Sparse (TOPS) |
 | Connect | EFA、PCIe |
 | System | vCPU、Mem、NVMe |
-| Price | $/h（On-Demand）、$/GPU、$/GPU(CB)、東京 |
+| Price | $/h（On-Demand）、$/GPU、$/GPU(CB)、提供 |
 
 ### AC-003 VRAM はインスタンス全体の値
 - **Given**: 比較表が出ている
@@ -85,10 +85,11 @@ decision_refs: []
 - **And**: On-Demand が無く Capacity Blocks だけある行は、On-Demand の列に「CB専用」と出る
 - **And**: どちらも無い価格は「—」になる
 
-### AC-011 東京リージョン
+### AC-011 選択リージョンでの提供
 - **Given**: 比較表が出ている
-- **When**: 東京の列を見る
-- **Then**: On-Demand か Capacity Blocks のどちらかで東京から使える行に ✓ が出る
+- **When**: 「提供」の列を見る
+- **Then**: ヘッダで選んだ価格リージョンでの提供状況が、リージョンタブと同じピルで出る（On-Demand = OD、Capacity Blocks = CB、両方なら 2 つ、提供なしは「—」）。リージョンを切り替えると追従する
+- **And**: `regions.json` が無いビルドでは、既定リージョンに限り `instances.json` の `price` / `priceCb` の有無から決める
 
 ### AC-012 (Error Case) リージョンデータが無い
 - **Given**: `data/regions.json` が無い状態でビルドした
@@ -128,7 +129,7 @@ decision_refs: []
 | AC-004 | unit | `tests/gpu-specs.test.js` スペック列と「—」、`tests/gpu-data.test.js` データシートとの一致 |
 | AC-005 | unit | `tests/table-engine.test.js` 帯と繰り返しの省略 |
 | AC-006〜AC-009, AC-012 | unit | `tests/compare-view.test.js` フィルタ、状態の保存、リージョン絞り込み |
-| AC-011 | unit | `tests/update-od-pricing.test.js` / `tests/update-cb-pricing.test.js` の `tokyo` 判定 |
+| AC-011 | unit | `tests/price-region.test.js` |
 
 ## Notes
 

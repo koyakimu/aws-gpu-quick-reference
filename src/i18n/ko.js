@@ -31,7 +31,7 @@ export const ko = {
     onDemand: "$/h",
     perGpu: "$/GPU",
     cb: "$/GPU(CB)",
-    tokyo: "도쿄",
+    availability: "제공",
     cbOnly: "CB 전용",
   },
   generations: {

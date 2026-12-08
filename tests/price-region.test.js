@@ -68,8 +68,8 @@ function priceCells(size) {
     tr.textContent.includes(size),
   );
   const cells = [...row.querySelectorAll("td, th")].map((cell) => cell.textContent);
-  // 末尾は price, priceGpu, priceCb, tokyo の順
-  return { od: cells.at(-4), gpu: cells.at(-3), cb: cells.at(-2) };
+  // 末尾は price, priceGpu, priceCb, availability の順
+  return { od: cells.at(-4), gpu: cells.at(-3), cb: cells.at(-2), avail: cells.at(-1) };
 }
 
 beforeEach(() => {
@@ -92,9 +92,9 @@ describe("the header region selector drives the price columns", () => {
     expect(select.selectedOptions[0].textContent).toBe("us-east-1 (N. Virginia)");
     expect([...select.querySelectorAll("optgroup")]).toHaveLength(2);
     // 価格列の真上のグループ見出しに、選択中のリージョンが出る
-    const priceHead = () => [...document.querySelectorAll("#compare-table thead tr.group-head th")].at(-2).textContent;
+    const priceHead = () => [...document.querySelectorAll("#compare-table thead tr.group-head th")].at(-1).textContent;
     expect(priceHead()).toContain("us-east-1 (N. Virginia)");
-    expect(priceCells("p5.48xlarge")).toEqual({ od: "55.04", gpu: "6.88", cb: "5.19" });
+    expect(priceCells("p5.48xlarge")).toEqual({ od: "55.04", gpu: "6.88", cb: "5.19", avail: "ODCB" });
 
     select.value = "ap-northeast-1";
     select.dispatchEvent(new Event("change"));
@@ -102,9 +102,9 @@ describe("the header region selector drives the price columns", () => {
     expect(getPriceRegion()).toBe("ap-northeast-1");
     expect(priceHead()).toContain("ap-northeast-1 (Tokyo)");
     expect(localStorage.getItem("gpu-ref-price-region")).toBe("ap-northeast-1");
-    expect(priceCells("p5.48xlarge")).toEqual({ od: "68.80", gpu: "8.60", cb: "4.72" });
+    expect(priceCells("p5.48xlarge")).toEqual({ od: "68.80", gpu: "8.60", cb: "4.72", avail: "ODCB" });
     // 東京に価格が無い行は 3 列とも空欄になる (行自体は残す)
-    expect(priceCells("g6.xlarge")).toEqual({ od: "—", gpu: "—", cb: "—" });
+    expect(priceCells("g6.xlarge")).toEqual({ od: "—", gpu: "—", cb: "—", avail: "—" });
 
     // regions.json に無い行は、既定リージョンだけ instances.json の値に落ちる
     const unknown = { size: "unknown.size", count: 8, price: 40, priceGpu: 5, priceCb: 3 };
