@@ -1,6 +1,6 @@
 {
   "pricingAsOf": "2026-12-07",
-  "cbAsOf": "2026-12-08",
+  "cbAsOf": "2026-12-09",
   "pricingRegion": "us-east-1",
   "instances": [
     {"gen":"rubin","gpu":"Rubin","gpuKey":"rubin","ec2":"P7-Rubin","size":"p7-rubin.48xlarge","unit":"instance","count":8,"vramPerGpu":252,"fp16NonTc":null,"fp16Dense":4000,"fp16Sparse":null,"fp8Dense":16250,"fp8Sparse":null,"fp4Dense":33750,"fp4Sparse":50000,"est":false,"efa":"6400G","pcie":null,"vcpu":192,"mem":"3TB","nvme":"30.4TB","price":null,"priceGpu":null,"priceCb":25.83,"tokyo":false,"addedAt":"2026-12"},
